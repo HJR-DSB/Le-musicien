@@ -426,6 +426,8 @@ button{font-family:inherit}
 .roll .note .handle{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize}
 .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--blue);z-index:6;pointer-events:none;box-shadow:0 0 10px rgba(37,99,235,.55)}
 .playhead::before{content:"";position:absolute;top:0;left:-4px;border:5px solid transparent;border-top-color:var(--blue);border-bottom:0}
+.roll.is-interactive .playhead{pointer-events:auto;cursor:ew-resize;touch-action:none}
+.roll.is-interactive .playhead::after{content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px}
 
 .progress-panel{margin-top:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(180deg,#fbfdff,#f8fbff);border:1px solid var(--line-soft)}
 .progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -449,6 +451,13 @@ button{font-family:inherit}
 .filter i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 .filter.is-on{background:var(--blue-50);border-color:var(--blue-200);color:var(--blue-dark)}
 .tool-right{margin-left:auto;font-size:11.5px;color:var(--faint);text-align:right}
+.inst-pick{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);white-space:nowrap}
+.inst-pick select,.insp-item select{
+  font-family:inherit;font-size:12px;color:var(--ink-2);background:#fff;
+  border:1px solid var(--line);border-radius:8px;padding:5px 7px;cursor:pointer;
+}
+.inst-pick select:hover,.insp-item select:hover{border-color:var(--blue-200)}
+.insp-item select[disabled]{opacity:.5;cursor:not-allowed}
 .inspector{
   display:flex;align-items:center;gap:22px;flex-wrap:wrap;
   margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,#fbfdff,#f8fbff);border:1px solid var(--line-soft);
@@ -638,7 +647,7 @@ button{font-family:inherit}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 20h16"/></svg>
           </span>
           <h2>上传音频</h2>
-          <p>支持 WAV / MP3 / M4A / FLAC，最长 10 分钟</p>
+          <p>支持 WAV / MP3 / M4A / FLAC 与 MIDI；音频最长 10 分钟</p>
           <span class="choice-arrow" aria-hidden="true">→</span>
         </a>
       </div>
@@ -647,7 +656,7 @@ button{font-family:inherit}
         <span class="chip"><b>多乐器</b> 独立音轨</span>
         <span class="chip"><b>MIDI</b> 可编辑</span>
         <span class="chip"><b>简谱 / 五线谱 / TAB</b> 一键输出</span>
-        <span class="chip"><b>Jazz · Bossa Nova · Swing</b> 风格改编</span>
+        <span class="chip"><b>Jazz Swing · March · Blues</b> 风格改编</span>
       </div>
 
       <div class="hero-roll" aria-hidden="true">
@@ -748,20 +757,20 @@ button{font-family:inherit}
       </button>
       <div class="head-text">
         <h1>上传音频</h1>
-        <p>拖拽文件到下方，或点击选择；上传完成后自动进入乐器选择。</p>
+        <p>拖拽文件到下方，或点击选择；音频上传后进入乐器选择，MIDI 文件则直接进入人工微调。</p>
       </div>
     </div>
 
     <div class="upload-wrap">
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖入音频文件">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择或拖入音频或 MIDI 文件">
         <span class="dz-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 20h16"/></svg>
         </span>
-        <h2>拖拽音频文件到这里</h2>
+        <h2>拖拽音频或 MIDI 文件到这里</h2>
         <p>或 <b>点击选择文件</b>，单个文件不超过 100 MB</p>
-        <div class="dz-formats"><span>WAV</span><span>MP3</span><span>M4A</span><span>FLAC</span><span>OGG</span></div>
-        <div class="dz-max">建议使用单乐器或多声部的干净录音</div>
-        <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden />
+        <div class="dz-formats"><span>WAV</span><span>MP3</span><span>M4A</span><span>FLAC</span><span>OGG</span><span>MIDI</span></div>
+        <div class="dz-max">音频建议使用单乐器或多声部的干净录音；MIDI 文件将直接进入人工微调</div>
+        <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.mid,.midi,.kar,.rmi" hidden />
       </div>
 
       <div class="upload-row" id="uploadRow" hidden>
@@ -775,7 +784,7 @@ button{font-family:inherit}
         </div>
       </div>
 
-      <p class="upload-note">Demo 中的「上传」仅作界面示意，不会真正解析音频；文件信息只保留在本地浏览器内。</p>
+      <p class="upload-note">本 Demo 不会真正解析音频或 MIDI 文件内容；MIDI 文件会被识别为已完成的乐谱，跳过乐器选择与机器扒谱，直接进入人工微调。文件信息只保留在本地浏览器内。</p>
     </div>
   </section>
 
@@ -869,14 +878,18 @@ button{font-family:inherit}
         </button>
         <span class="tool-sep" aria-hidden="true"></span>
         <div class="filters" id="editFilters"></div>
-        <div class="tool-right" id="editToolRight">空格播放 / 暂停 · Delete 删除</div>
+        <label class="inst-pick" for="newNoteInst">新增音符乐器
+          <select id="newNoteInst" aria-label="新增音符的乐器"></select>
+        </label>
+        <div class="tool-right" id="editToolRight">空格播放 / 暂停 · 拖动播放条定位 · Delete 删除</div>
       </div>
       <div class="roll" id="editRoll"></div>
       <div class="inspector">
         <div class="insp-item"><span>音高</span><b id="inspPitch">—</b></div>
         <div class="insp-item"><span>起点</span><b id="inspStart">—</b></div>
         <div class="insp-item"><span>时值</span><b id="inspDur">—</b></div>
-        <div class="insp-note" id="inspHint">在空白处点击可添加音符</div>
+        <div class="insp-item"><span>乐器</span><select id="inspInst" aria-label="选中音符的乐器" disabled></select></div>
+        <div class="insp-note" id="inspHint">在空白处点击可添加音符，可在上方选择新增音符的乐器</div>
       </div>
     </div>
 
@@ -1024,20 +1037,20 @@ button{font-family:inherit}
   };
 
   const STYLE_META = {
-    'Jazz': {
-      tag: '7th · 摇摆感', desc: '扩展和声、七和弦与行走低音，让旋律更有爵士色彩。',
+    'Jazz Swing': {
+      tag: '摇摆 · 扩展和声', desc: '融合爵士七和弦扩展与摇摆律动，让旋律更有弹性与色彩。',
       bars: [[4, 14], [26, 9], [43, 16], [66, 8], [80, 12], [95, 7]],
-      text: 'Jazz 改编'
+      text: 'Jazz Swing 改编'
     },
-    'Bossa Nova': {
-      tag: '切分 · 轻快', desc: '南美风格的分句与切分节奏，整体更为轻柔流畅。',
+    'March': {
+      tag: '进行曲 · 坚定', desc: '把节奏规整到稳健的步点，并加入低八度支撑，让乐句更有行进感。',
+      bars: [[4, 12], [22, 12], [40, 12], [58, 12], [76, 12], [92, 8]],
+      text: 'March 改编'
+    },
+    'Blues': {
+      tag: '蓝调 · 降三音', desc: '加入蓝调降三音与略带摇摆的时值处理，让乐句更有蓝调色彩。',
       bars: [[3, 10], [20, 15], [40, 8], [55, 13], [74, 9], [88, 15]],
-      text: 'Bossa Nova 改编'
-    },
-    'Swing': {
-      tag: '三连音 · 律动', desc: '把八分音符处理为三连音摇摆，强化节奏的律动感。',
-      bars: [[4, 11], [22, 11], [40, 11], [58, 11], [76, 11], [92, 8]],
-      text: 'Swing 改编'
+      text: 'Blues 改编'
     }
   };
 
@@ -1051,6 +1064,8 @@ button{font-family:inherit}
     filter: 'all',
     selectedId: null,
     variant: 'transcription',
+    midiImport: false,         // 上传 MIDI 后直接进入 C.3 人工微调
+    newInst: 'guitar',         // 编辑页新增音符时使用的乐器
     tempo: TEMPO
   };
 
@@ -1102,12 +1117,12 @@ button{font-family:inherit}
 
   function styleScore(notes, style) {
     const out = notes.map((n) => Object.assign({}, n, { id: uid(), added: false }));
-    if (style === 'Swing') {
+    if (style === 'Jazz Swing') {
+      // 摇摆：把反拍的八分音符推后并略缩短。
       out.forEach((n) => {
         if (Math.abs(n.start % 1 - 0.5) < 1e-6) { n.start += 0.16; n.dur = Math.max(0.2, n.dur - 0.1); }
       });
-    }
-    if (style === 'Jazz') {
+      // 扩展和声：为较长的和弦音加上十度音。
       const chordal = out.filter((n) => (n.inst === 'piano' || n.inst === 'guitar') && n.dur > 2);
       chordal.forEach((n) => {
         if (n.pitch % 12 !== 0) return;
@@ -1116,13 +1131,20 @@ button{font-family:inherit}
         out.push({ id: uid(), inst: n.inst, pitch: p, start: n.start + 1.6, dur: 1.4, vel: 0.42, added: true });
       });
     }
-    if (style === 'Bossa Nova') {
+    if (style === 'March') {
+      // 进行曲：把节奏规整到半拍网格，并在正拍上叠加低八度支撑。
       out.forEach((n) => {
-        if (Math.abs(n.start % 2 - 1) < 1e-6) n.start += 0.12;
+        n.start = Math.round(n.start * 2) / 2;
       });
-      out.filter((n) => n.inst === 'piano').forEach((n) => {
-        if (n.pitch % 12 !== 4) return;
-        out.push({ id: uid(), inst: 'piano', pitch: n.pitch, start: n.start + 2.5, dur: 0.5, vel: 0.38, added: true });
+      out.filter((n) => n.start % 1 === 0 && n.pitch - 12 >= PITCH_MIN).forEach((n) => {
+        out.push({ id: uid(), inst: n.inst, pitch: n.pitch - 12, start: n.start, dur: Math.min(0.5, n.dur), vel: 0.34, added: true });
+      });
+    }
+    if (style === 'Blues') {
+      // 蓝调：把大三度压成降三度（蓝调音），并让反拍略微拖后。
+      out.forEach((n) => {
+        if (n.pitch % 12 === 4) n.pitch -= 1;
+        if (Math.abs(n.start % 1 - 0.5) < 1e-6) n.start += 0.1;
       });
     }
     return out.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
@@ -1206,24 +1228,33 @@ button{font-family:inherit}
       this.stop(true);
 
       const spb = 60 / (o.tempo || TEMPO);
+      const fromBeat = clamp(o.from || 0, 0, TOTAL_BEATS);
       const t0 = ctx.currentTime + 0.08;
       const master = ctx.createGain();
       master.gain.value = 0.9;
       master.connect(ctx.destination);
 
       notes.forEach((n) => {
-        this.voice(ctx, master, n.inst, midiToFreq(n.pitch), t0 + n.start * spb, Math.max(0.08, n.dur * spb), n.vel);
+        const noteEnd = n.start + n.dur;
+        if (noteEnd <= fromBeat) return;
+        const noteStart = Math.max(n.start, fromBeat);
+        // 从中间位置恢复播放时，只播放音符剩余的部分。
+        const when = t0 + (noteStart - fromBeat) * spb;
+        const dur = Math.max(0.08, (noteEnd - noteStart) * spb);
+        this.voice(ctx, master, n.inst, midiToFreq(n.pitch), when, dur, n.vel);
       });
 
       this.playing = true;
       this.startedAt = t0;
-      this.endAt = t0 + TOTAL_BEATS * spb;
+      this.endAt = t0 + (TOTAL_BEATS - fromBeat) * spb;
       this.onFrame = o.onFrame || null;
       this.onEnd = o.onEnd || null;
 
       const tick = () => {
         if (!this.playing) return;
-        const frac = clamp((ctx.currentTime - this.startedAt) / (this.endAt - this.startedAt), 0, 1);
+        // frac 始终表示整首 16 拍中的绝对位置，恢复播放时不会从 0 重新开始。
+        const beat = fromBeat + Math.max(0, ctx.currentTime - this.startedAt) / spb;
+        const frac = clamp(beat / TOTAL_BEATS, 0, 1);
         if (this.onFrame) this.onFrame(frac);
         if (frac >= 1) { this.finish(); return; }
         this.raf = requestAnimationFrame(tick);
@@ -1271,6 +1302,7 @@ button{font-family:inherit}
     const playheadEl = document.createElement('div');
     playheadEl.className = 'playhead';
     playheadEl.hidden = true;
+    if (interactive) playheadEl.title = '拖动播放条定位';
 
     const rows = PITCH_MAX - PITCH_MIN + 1;
     const height = rows * ROW_H;
@@ -1350,6 +1382,37 @@ button{font-family:inherit}
         return clamp(PITCH_MAX - Math.floor((e.clientY - rect.top) / ROW_H), PITCH_MIN, PITCH_MAX);
       }
     };
+
+    if (opt.onSeek) {
+      let seeking = false;
+      const seekFromEvent = (e) => {
+        const rect = layer.getBoundingClientRect();
+        if (!rect.width) return;
+        opt.onSeek(clamp((e.clientX - rect.left) / rect.width, 0, 1));
+      };
+      const stopSeek = (e) => {
+        if (!seeking) return;
+        seeking = false;
+        playheadEl.classList.remove('is-seeking');
+        try { playheadEl.releasePointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+        if (opt.onSeekEnd) opt.onSeekEnd();
+      };
+      playheadEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        seeking = true;
+        playheadEl.classList.add('is-seeking');
+        try { playheadEl.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+        if (opt.onSeekStart) opt.onSeekStart();
+        seekFromEvent(e);
+      });
+      playheadEl.addEventListener('pointermove', (e) => {
+        if (seeking) seekFromEvent(e);
+      });
+      playheadEl.addEventListener('pointerup', stopSeek);
+      playheadEl.addEventListener('pointercancel', stopSeek);
+    }
     return api;
   }
 
@@ -2003,7 +2066,9 @@ button{font-family:inherit}
       const label = $('#recLabel');
       if (!btn) return;
       btn.classList.toggle('is-recording', this.active);
-      if (label) label.textContent = this.starting ? '连接中…' : (this.active ? '停止录制' : '开始录制');
+      if (label) {
+        label.textContent = this.starting ? '连接中…' : (this.active ? '停止录制' : (this.history.length ? '重新录制' : '开始录制'));
+      }
     },
 
     draw() {
@@ -2222,6 +2287,38 @@ button{font-family:inherit}
       });
     },
 
+    isMidiFile(file) {
+      const name = String((file && file.name) || '').toLowerCase();
+      const type = String((file && file.type) || '').toLowerCase();
+      if (/\.(mid|midi|kar|rmi)$/.test(name)) return true;
+      return type.indexOf('midi') !== -1;
+    },
+
+    async looksLikeMidi(file) {
+      if (this.isMidiFile(file)) return true;
+      // 少数环境拿不到扩展名或 MIME 时，再检查标准 MIDI 文件头 "MThd"。
+      if (!file || file.size < 4 || typeof file.slice !== 'function') return false;
+      try {
+        const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        return head[0] === 0x4d && head[1] === 0x54 && head[2] === 0x68 && head[3] === 0x64;
+      } catch (err) {
+        return false;
+      }
+    },
+
+    prepareMidiImport() {
+      // MIDI 被视为已经完成扒谱的结果：清空旧乐谱并跳过 C.1 / C.2。
+      state.instruments = [];
+      state.notes = [];
+      state.editNotes = [];
+      state.arrangeNotes = [];
+      state.style = null;
+      state.filter = 'all';
+      state.selectedId = null;
+      state.variant = 'transcription';
+      state.midiImport = true;
+    },
+
     async handle(file) {
       if (this.busy) return;
       this.busy = true;
@@ -2232,10 +2329,13 @@ button{font-family:inherit}
       const dz = $('#dropzone');
 
       name.textContent = file.name;
-      stateEl.textContent = '正在读取音频… ' + formatSize(file.size);
+      stateEl.textContent = '正在读取文件… ' + formatSize(file.size);
       row.hidden = false;
       dz.style.opacity = '.55';
       dz.style.pointerEvents = 'none';
+
+      const isMidi = await this.looksLikeMidi(file);
+      if (isMidi) stateEl.textContent = '检测到 MIDI 文件… ' + formatSize(file.size);
       LM.audio.uploadAudio(file);
 
       for (let i = 0; i <= 100; i += 5) {
@@ -2244,12 +2344,19 @@ button{font-family:inherit}
         await sleep(38);
       }
 
-      stateEl.textContent = '读取完成 · 进入乐器选择';
       state.source = { type: 'upload', name: file.name, size: file.size };
-      toast('已选择「' + file.name + '」', 'ok');
+      if (isMidi) {
+        stateEl.textContent = '检测到 MIDI 文件 · 进入人工微调';
+        this.prepareMidiImport();
+        toast('已识别 MIDI 文件「' + file.name + '」，直接进入人工微调', 'ok');
+      } else {
+        stateEl.textContent = '读取完成 · 进入乐器选择';
+        state.midiImport = false;
+        toast('已选择「' + file.name + '」', 'ok');
+      }
       await sleep(320);
       this.reset();
-      go('instruments');
+      go(isMidi ? 'edit' : 'instruments');
     },
 
     reset() {
@@ -2355,7 +2462,7 @@ button{font-family:inherit}
       this.done = false;
 
       const notes = arrangement
-        ? styleScore(state.notes.length ? state.notes : buildScore(state.instruments), state.style || 'Jazz')
+        ? styleScore(state.notes.length ? state.notes : buildScore(state.instruments), state.style || 'Jazz Swing')
         : (state.notes.length ? state.notes : buildScore(state.instruments.length ? state.instruments : ['piano']));
 
       this.notes = notes;
@@ -2445,13 +2552,13 @@ button{font-family:inherit}
   };
 
   function startProcess(arrangement) {
-    if (arrangement && !state.style) state.style = 'Jazz';
+    if (arrangement && !state.style) state.style = 'Jazz Swing';
     if (!state.notes.length) {
       if (!state.instruments.length) state.instruments = ['guitar', 'piano'];
       state.notes = buildScore(state.instruments);
     }
-    const style = state.style || 'Jazz';
-    const meta = STYLE_META[style] || STYLE_META.Jazz;
+    const style = state.style || 'Jazz Swing';
+    const meta = STYLE_META[style] || STYLE_META['Jazz Swing'];
 
     $('#procTitle').textContent = arrangement ? ('机器改编 · ' + meta.text) : '机器扒谱';
     $('#procSub').textContent = arrangement
@@ -2479,10 +2586,13 @@ button{font-family:inherit}
     suppressClick: false,
     playBtn: null,
     playing: false,
+    paused: false,
+    cursor: 0,
+    seeking: false,
+    wasPlayingBeforeSeek: false,
 
     enter(arrangement) {
       this.arrangement = !!arrangement;
-      this.playing = false;
       this.stopPlayback(true);
 
       if (!state.notes.length) {
@@ -2492,7 +2602,7 @@ button{font-family:inherit}
 
       let source;
       if (arrangement) {
-        if (!state.style) state.style = 'Jazz';
+        if (!state.style) state.style = 'Jazz Swing';
         if (!state.arrangeNotes || !state.arrangeNotes.length) state.arrangeNotes = styleScore(state.notes, state.style);
         source = state.arrangeNotes;
       } else {
@@ -2500,38 +2610,52 @@ button{font-family:inherit}
       }
 
       this.notes = source.map((n) => Object.assign({}, n));
-      this.roll = createRoll($('#editRoll'), { interactive: true });
+      this.roll = createRoll($('#editRoll'), {
+        interactive: true,
+        onSeekStart: () => this.beginSeek(),
+        onSeek: (frac) => this.seekToFraction(frac),
+        onSeekEnd: () => this.endSeek()
+      });
       this.roll.setNotes(this.notes);
       this.bindRoll();
 
-      const meta = STYLE_META[state.style] || STYLE_META.Jazz;
+      const meta = STYLE_META[state.style] || STYLE_META['Jazz Swing'];
       $('#editTitle').textContent = arrangement ? ('人工微调 · ' + state.style) : '人工微调';
       $('#editSub').textContent = arrangement
         ? ('改编结果已生成，可继续调整 ' + state.style + ' 声部；完成后进入输出。')
-        : '拖动音符调整位置与音高，拖动右侧边缘改变时值，双击删除。';
+        : (state.midiImport
+          ? '已从 MIDI 文件直接进入人工微调；拖动音符调整位置与音高，拖动右侧边缘改变时值，双击删除。'
+          : '拖动音符调整位置与音高，拖动右侧边缘改变时值，双击删除。');
       $('#editPill').innerHTML = '<i></i>' + (arrangement ? meta.tag : (state.instruments.length + ' 条音轨 · ' + this.notes.length + ' 个音符'));
-      $('#editBack').dataset.go = arrangement ? 'output' : 'instruments';
-      $('#editToolRight').textContent = '空格播放 / 暂停 · Delete 删除';
+      $('#editBack').dataset.go = arrangement ? 'output' : (state.midiImport ? 'upload' : 'instruments');
+      $('#editToolRight').textContent = '空格播放 / 暂停 · 拖动播放条定位 · Delete 删除';
 
       $('#inspPitch').textContent = '—';
       $('#inspStart').textContent = '—';
       $('#inspDur').textContent = '—';
-      $('#inspHint').textContent = '在空白处点击可添加音符';
+      $('#inspHint').textContent = '在空白处点击可添加音符，可在上方选择新增音符的乐器';
       state.selectedId = null;
       state.filter = 'all';
 
       renderFilters();
-      this.updatePlayButton(false);
+      this.initInstrumentPickers();
+      this.roll.showPlayhead(0);
+      this.updatePlayButton();
     },
 
     reset() {
+      this.stopPlayback(true);
       const base = this.arrangement
-        ? styleScore(state.notes, state.style || 'Jazz')
+        ? styleScore(state.notes, state.style || 'Jazz Swing')
         : state.notes;
       this.notes = base.map((n) => Object.assign({}, n));
       this.roll.setNotes(this.notes);
       state.selectedId = null;
       this.roll.select(null);
+      this.applyFilter();
+      this.refreshPill();
+      const inspSel = $('#inspInst');
+      if (inspSel) inspSel.disabled = true;
       $('#inspPitch').textContent = '—';
       $('#inspStart').textContent = '—';
       $('#inspDur').textContent = '—';
@@ -2610,13 +2734,17 @@ button{font-family:inherit}
         if (e.target.closest('.note')) return;
         const start = snap(this.roll.beatFromEvent(e));
         const pitch = this.roll.pitchFromEvent(e);
-        const inst = state.filter === 'all'
+        const fallbackInst = state.filter === 'all'
           ? (state.instruments[0] || 'piano')
           : state.filter;
+        const inst = INSTRUMENTS[state.newInst] ? state.newInst : fallbackInst;
         const note = { id: uid(), inst, pitch, start, dur: 1, vel: 0.75, added: true };
         this.notes.push(note);
         this.notes.sort((a, b) => a.start - b.start);
         this.roll.add(note);
+        this.ensureInstrumentTrack(inst);
+        this.applyFilter();
+        this.refreshPill();
         this.select(note.id);
         this.inspect(note);
         toast('已添加 ' + pitchName(pitch) + ' · ' + INSTRUMENTS[inst].name);
@@ -2640,6 +2768,11 @@ button{font-family:inherit}
       $('#inspStart').textContent = note.start.toFixed(2) + ' 拍';
       $('#inspDur').textContent = note.dur.toFixed(2) + ' 拍';
       $('#inspHint').textContent = INSTRUMENTS[note.inst].name + (note.added ? ' · 手动添加' : ' · 机器识别');
+      const inspSel = $('#inspInst');
+      if (inspSel) {
+        inspSel.disabled = false;
+        inspSel.value = note.inst;
+      }
     },
 
     remove(id) {
@@ -2651,6 +2784,10 @@ button{font-family:inherit}
       if (el) el.remove();
       this.roll.noteEls.delete(id);
       state.selectedId = null;
+      this.applyFilter();
+      this.refreshPill();
+      const inspSel = $('#inspInst');
+      if (inspSel) inspSel.disabled = true;
       $('#inspPitch').textContent = '—';
       $('#inspStart').textContent = '—';
       $('#inspDur').textContent = '—';
@@ -2662,11 +2799,11 @@ button{font-family:inherit}
       else state.editNotes = this.notes.map((n) => Object.assign({}, n));
     },
 
-    updatePlayButton(playing) {
-      this.playing = playing;
+    updatePlayButton() {
       const btn = $('#editPlay');
       const text = $('#editPlayText');
       if (!btn) return;
+      const playing = this.playing;
       btn.classList.toggle('is-playing', playing);
       btn.classList.toggle('btn--primary', !playing);
       btn.classList.toggle('btn--soft', playing);
@@ -2675,29 +2812,143 @@ button{font-family:inherit}
         old.insertAdjacentHTML('afterend', playing ? ICONS.pause : ICONS.play);
         old.remove();
       }
-      if (text) text.textContent = playing ? '停止' : '播放';
+      if (text) text.textContent = playing ? '暂停' : (this.paused ? '继续' : '播放');
     },
 
-    togglePlay() {
-      if (this.playing) { this.stopPlayback(); return; }
+    playFrom(beat) {
       if (!this.notes.length) { toast('没有可播放的音符'); return; }
+      let from = clamp(beat, 0, TOTAL_BEATS);
+      if (from >= TOTAL_BEATS - 0.01) from = 0;
+      this.cursor = from;
       const ok = Synth.play(this.notes, {
         tempo: state.tempo,
-        onFrame: (frac) => { if (this.roll) this.roll.showPlayhead(frac); },
+        from,
+        onFrame: (frac) => {
+          this.cursor = clamp(frac, 0, 1) * TOTAL_BEATS;
+          if (this.roll) this.roll.showPlayhead(frac);
+        },
         onEnd: () => {
-          this.updatePlayButton(false);
-          if (this.roll) { this.roll.hidePlayhead(); }
+          this.playing = false;
+          this.paused = false;
+          this.cursor = TOTAL_BEATS;
+          this.updatePlayButton();
+          if (this.roll) this.roll.showPlayhead(1);
         }
       });
       if (!ok) { toast('当前浏览器不支持音频播放'); return; }
-      this.updatePlayButton(true);
+      this.playing = true;
+      this.paused = false;
+      if (this.roll) this.roll.showPlayhead(from / TOTAL_BEATS);
+      this.updatePlayButton();
+    },
+
+    pausePlayback() {
+      if (!this.playing) return;
+      this.playing = false;
+      this.paused = true;
+      Synth.stop(true);
+      if (this.roll) this.roll.showPlayhead(this.cursor / TOTAL_BEATS);
+      this.updatePlayButton();
+    },
+
+    togglePlay() {
+      if (this.playing) { this.pausePlayback(); return; }
+      if (!this.paused && this.cursor >= TOTAL_BEATS - 0.01) this.cursor = 0;
+      this.playFrom(this.cursor);
     },
 
     stopPlayback(silent) {
+      const wasPlaying = this.playing;
+      this.playing = false;
+      this.paused = false;
+      this.seeking = false;
+      this.wasPlayingBeforeSeek = false;
+      this.cursor = 0;
       Synth.stop(true);
-      this.updatePlayButton(false);
-      if (this.roll) this.roll.hidePlayhead();
-      if (!silent && this.playing) toast('已停止播放');
+      this.updatePlayButton();
+      if (this.roll) this.roll.showPlayhead(0);
+      if (!silent && wasPlaying) toast('已停止播放');
+    },
+
+    beginSeek() {
+      this.seeking = true;
+      this.wasPlayingBeforeSeek = this.playing;
+      if (this.playing) {
+        this.playing = false;
+        Synth.stop(true);
+      }
+      this.paused = true;
+      this.updatePlayButton();
+    },
+
+    seekToFraction(frac) {
+      this.cursor = clamp(frac, 0, 1) * TOTAL_BEATS;
+      if (this.roll) this.roll.showPlayhead(this.cursor / TOTAL_BEATS);
+    },
+
+    endSeek() {
+      if (!this.seeking) return;
+      this.seeking = false;
+      if (this.wasPlayingBeforeSeek) {
+        this.wasPlayingBeforeSeek = false;
+        this.playFrom(this.cursor);
+      } else {
+        this.paused = true;
+        this.updatePlayButton();
+      }
+    },
+
+    ensureInstrumentTrack(inst) {
+      if (!INSTRUMENTS[inst]) return;
+      if (state.instruments.indexOf(inst) === -1) {
+        state.instruments.push(inst);
+        state.instruments.sort((a, b) => INST_ORDER.indexOf(a) - INST_ORDER.indexOf(b));
+        renderFilters();
+      }
+    },
+
+    applyFilter() {
+      if (!this.roll) return;
+      this.roll.noteEls.forEach((el, id) => {
+        const note = this.notes.find((n) => n.id === id);
+        el.classList.toggle('is-filtered', state.filter !== 'all' && note && note.inst !== state.filter);
+      });
+    },
+
+    refreshPill() {
+      if (this.arrangement) return;
+      const pill = $('#editPill');
+      if (pill) pill.innerHTML = '<i></i>' + (state.instruments.length + ' 条音轨 · ' + this.notes.length + ' 个音符');
+    },
+
+    initInstrumentPickers() {
+      if (!INSTRUMENTS[state.newInst]) state.newInst = state.instruments[0] || 'guitar';
+      const options = INST_ORDER.map((key) => '<option value="' + key + '">' + INSTRUMENTS[key].name + '</option>').join('');
+      const newSel = $('#newNoteInst');
+      if (newSel) {
+        newSel.innerHTML = options;
+        newSel.value = state.newInst;
+      }
+      const inspSel = $('#inspInst');
+      if (inspSel) {
+        inspSel.innerHTML = options;
+        inspSel.value = state.newInst;
+        inspSel.disabled = true;
+      }
+    },
+
+    changeSelectedInstrument(inst) {
+      if (!INSTRUMENTS[inst]) return;
+      const note = this.notes.find((n) => n.id === state.selectedId);
+      if (!note) return;
+      note.inst = inst;
+      const el = this.roll ? this.roll.noteEls.get(note.id) : null;
+      if (el) el.style.background = INSTRUMENTS[inst].color || '#2563eb';
+      this.ensureInstrumentTrack(inst);
+      this.refreshPill();
+      this.applyFilter();
+      this.inspect(note);
+      toast('已将所选音符改为 ' + INSTRUMENTS[inst].name);
     }
   };
 
@@ -2718,10 +2969,12 @@ button{font-family:inherit}
         if (!btn) return;
         state.filter = btn.dataset.filter;
         $$('.filter', box).forEach((b) => b.classList.toggle('is-on', b.dataset.filter === state.filter));
-        Editor.roll.noteEls.forEach((el, id) => {
-          const note = Editor.notes.find((n) => n.id === id);
-          el.classList.toggle('is-filtered', state.filter !== 'all' && note && note.inst !== state.filter);
-        });
+        if (state.filter !== 'all') {
+          state.newInst = state.filter;
+          const newSel = $('#newNoteInst');
+          if (newSel) newSel.value = state.filter;
+        }
+        Editor.applyFilter();
       });
     }
   }
@@ -2961,6 +3214,7 @@ button{font-family:inherit}
       state.editNotes = [];
       state.arrangeNotes = [];
       state.variant = 'transcription';
+      state.midiImport = false;
       go('transcribe');
     });
   }
@@ -2972,6 +3226,18 @@ button{font-family:inherit}
   function bindEditor() {
     $('#editPlay').addEventListener('click', () => Editor.togglePlay());
     $('#editReset').addEventListener('click', () => Editor.reset());
+    const newInstSel = $('#newNoteInst');
+    if (newInstSel) {
+      newInstSel.addEventListener('change', () => {
+        if (!INSTRUMENTS[newInstSel.value]) return;
+        state.newInst = newInstSel.value;
+        toast('新增音符乐器：' + INSTRUMENTS[state.newInst].name);
+      });
+    }
+    const inspInstSel = $('#inspInst');
+    if (inspInstSel) {
+      inspInstSel.addEventListener('change', () => Editor.changeSelectedInstrument(inspInstSel.value));
+    }
     $('#editContinue').addEventListener('click', () => {
       Editor.commit();
       LM.editor.saveScore(Editor.notes);
@@ -2984,12 +3250,13 @@ button{font-family:inherit}
       const typing = tag === 'input' || tag === 'select' || tag === 'textarea';
       if (typing) return;
 
-      if (e.code === 'Space' && currentRoute() === 'edit') {
+      const editingRoute = currentRoute() === 'edit' || currentRoute() === 'arrange-edit';
+      if (e.code === 'Space' && editingRoute) {
         e.preventDefault();
-        Editor.togglePlay();
+        if (!e.repeat) Editor.togglePlay();
         return;
       }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && currentRoute() === 'edit' && state.selectedId) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && editingRoute && state.selectedId) {
         e.preventDefault();
         Editor.remove(state.selectedId);
       }
@@ -3010,8 +3277,10 @@ button{font-family:inherit}
     state.arrangeNotes = [];
     state.style = null;
     state.variant = 'transcription';
+    state.midiImport = false;
     state.filter = 'all';
     state.selectedId = null;
+    state.newInst = 'guitar';
     Synth.stop(true);
     Upload.reset();
     Recording.clear();
